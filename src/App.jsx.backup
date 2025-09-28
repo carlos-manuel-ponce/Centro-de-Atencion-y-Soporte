@@ -1,0 +1,422 @@
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ChevronRight } from "lucide-react";
+
+const stepAnim = {
+  initial: { opacity: 0, y: 10 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, y: -10 },
+  transition: { duration: 0.3 }
+};
+
+const validateEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+const validateDni = (v) => /^\d{6,9}$/.test(v);
+const expedienteRegex = /^\d{4,8}\/\d{2}$/;
+
+const seedTickets = {
+  "A-1042": {
+    estado: "En Proceso",
+    area: "Junta de Clasificación Docente",
+  }
+};
+
+function generateTicket() {
+  const n = Math.floor(1000 + Math.random() * 9000);
+  return `A-${n}`;
+}
+
+export default function App() {
+  const [step, setStep] = useState("welcome");
+  const [form, setForm] = useState({ apellido: "", nombre: "", dni: "", email: "", telefono: "", expediente: "", descripcion: "" });
+  const [errores, setErrores] = useState({});
+  const [ticket, setTicket] = useState(null);
+  const [busqueda, setBusqueda] = useState("");
+
+  const ticketResult = seedTickets[busqueda] || null;
+
+  const opciones = [
+    { key: "consulta", label: "Hacer una Consulta" },
+    { key: "reclamo", label: "Presentar un Reclamo" },
+    { key: "expediente", label: "Ver el Estado de mi Expediente" },
+    { key: "ticket", label: "Consultar el Estado de mi Ticket" }
+  ];
+
+  function validarPaso(target) {
+    const e = {};
+    if (step === "datos") {
+      if (!form.apellido) e.apellido = "Requerido";
+      if (!form.nombre) e.nombre = "Requerido";
+      if (!validateDni(form.dni)) e.dni = "DNI inválido";
+    }
+    if (step === "contacto" && !validateEmail(form.email)) e.email = "Email inválido";
+    if (step === "expediente" && form.expediente && !expedienteRegex.test(form.expediente)) e.expediente = "Formato 000000/00";
+    if (step === "descripcion" && form.descripcion.length < 10) e.descripcion = "Ingrese una descripción válida";
+    setErrores(e);
+    if (Object.keys(e).length === 0) setStep(target);
+  }
+
+  function generarTicket() {
+    setTicket(generateTicket());
+    setStep("confirmacion");
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blue-200 via-slate-200 to-blue-100 text-slate-800 relative">
+      {/* Navigator logo */}
+      <div className="absolute top-8 left-8 text-2xl font-light text-white/90">
+        navigator
+      </div>
+      
+      <main className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center px-8 py-16 min-h-screen">
+        {/* BOT VISUAL 4K 3D */}
+        <div className="hidden md:flex items-center justify-center">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.8, rotateY: -15 }} 
+            animate={{ 
+              opacity: 1, 
+              scale: [0.8, 1.05, 1],
+              rotateY: [0, 5, -5, 0],
+              y: [0, -10, 0]
+            }} 
+            transition={{ 
+              duration: 2,
+              ease: "easeInOut",
+              repeat: Infinity,
+              repeatType: "mirror"
+            }}
+            whileHover={{
+              scale: 1.1,
+              rotateY: 10,
+              transition: { duration: 0.3 }
+            }}
+            className="relative cursor-pointer"
+            style={{
+              filter: 'drop-shadow(0 40px 80px rgba(0,0,0,0.25)) drop-shadow(0 20px 40px rgba(168,85,247,0.15))',
+              transformStyle: 'preserve-3d',
+              perspective: '1000px'
+            }}
+          >
+            {/* Ultra HD Ambient glow with movement */}
+            <motion.div 
+              className="absolute inset-0 w-96 h-96 rounded-full"
+              animate={{
+                background: [
+                  'radial-gradient(circle, rgba(168,85,247,0.3), rgba(59,130,246,0.2), rgba(6,182,212,0.3))',
+                  'radial-gradient(circle, rgba(6,182,212,0.3), rgba(168,85,247,0.2), rgba(59,130,246,0.3))',
+                  'radial-gradient(circle, rgba(59,130,246,0.3), rgba(6,182,212,0.2), rgba(168,85,247,0.3))'
+                ],
+                scale: [1, 1.1, 1],
+                rotate: [0, 360]
+              }}
+              transition={{
+                duration: 8,
+                repeat: Infinity,
+                ease: "linear"
+              }}
+              style={{ filter: 'blur(40px)' }}
+            />
+            
+            {/* Main 4K 3D white sphere container */}
+            <motion.div 
+              className="relative w-80 h-80 rounded-full"
+              animate={{
+                rotateY: [0, 5, -5, 0],
+                rotateZ: [0, 1, -1, 0]
+              }}
+              transition={{
+                duration: 6,
+                repeat: Infinity,
+                ease: "easeInOut"
+              }}
+              style={{
+                background: `
+                  radial-gradient(ellipse 40% 30% at 30% 25%, rgba(255,255,255,0.95), rgba(255,255,255,0.8)),
+                  linear-gradient(135deg, #ffffff, #f8fafc, #f1f5f9, #e2e8f0)
+                `,
+                boxShadow: `
+                  0 50px 100px rgba(0,0,0,0.4),
+                  0 25px 50px rgba(0,0,0,0.3),
+                  0 12px 25px rgba(0,0,0,0.2),
+                  inset 0 4px 8px rgba(255,255,255,0.95),
+                  inset 0 -4px 8px rgba(0,0,0,0.15),
+                  inset 0 1px 1px rgba(255,255,255,1)
+                `,
+                transformStyle: 'preserve-3d'
+              }}
+            >
+              
+              {/* Dynamic top highlight for ultra 3D effect */}
+              <motion.div 
+                className="absolute top-6 left-1/2 transform -translate-x-1/2 w-40 h-20 rounded-full"
+                animate={{
+                  opacity: [0.6, 0.8, 0.6],
+                  scale: [1, 1.1, 1],
+                  x: [-5, 5, -5]
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+                style={{
+                  background: 'radial-gradient(ellipse, rgba(255,255,255,0.8), transparent)',
+                  filter: 'blur(20px)'
+                }}
+              />
+              
+              {/* Animated 4K Inner oval with moving gradient border */}
+              <motion.div 
+                className="absolute top-[18%] left-[12%] w-[76%] h-[64%] rounded-full p-[5px] overflow-hidden"
+                animate={{
+                  rotate: [0, 360]
+                }}
+                transition={{
+                  duration: 15,
+                  repeat: Infinity,
+                  ease: "linear"
+                }}
+                style={{
+                  background: `
+                    conic-gradient(from 0deg, 
+                      #a855f7 0deg, 
+                      #8b5cf6 60deg, 
+                      #3b82f6 120deg, 
+                      #06b6d4 180deg, 
+                      #0891b2 240deg, 
+                      #3b82f6 300deg, 
+                      #a855f7 360deg
+                    )
+                  `,
+                  boxShadow: `
+                    inset 0 4px 8px rgba(0,0,0,0.4),
+                    0 8px 16px rgba(168,85,247,0.3),
+                    0 4px 8px rgba(59,130,246,0.2),
+                    0 0 32px rgba(6,182,212,0.15)
+                  `
+                }}
+              >
+                
+                {/* Ultra HD Dark 3D inner oval */}
+                <div 
+                  className="w-full h-full rounded-full relative overflow-hidden"
+                  style={{
+                    background: `
+                      radial-gradient(ellipse 60% 40% at 25% 25%, #334155, #1e293b),
+                      radial-gradient(ellipse 80% 60% at 70% 70%, #0f172a, #000000),
+                      linear-gradient(135deg, #1e293b, #0f172a, #000000)
+                    `,
+                    boxShadow: `
+                      inset 0 8px 16px rgba(0,0,0,0.9),
+                      inset 0 4px 8px rgba(0,0,0,0.8),
+                      inset 0 -4px 8px rgba(0,0,0,0.7),
+                      inset 0 0 32px rgba(0,0,0,0.5)
+                    `
+                  }}
+                >
+                  
+                  {/* Dynamic inner ambient light */}
+                  <motion.div 
+                    className="absolute inset-0"
+                    animate={{
+                      background: [
+                        'radial-gradient(ellipse at 30% 30%, rgba(59,130,246,0.2), transparent 60%), radial-gradient(ellipse at 70% 70%, rgba(168,85,247,0.15), transparent 60%)',
+                        'radial-gradient(ellipse at 70% 30%, rgba(168,85,247,0.2), transparent 60%), radial-gradient(ellipse at 30% 70%, rgba(6,182,212,0.15), transparent 60%)',
+                        'radial-gradient(ellipse at 50% 50%, rgba(6,182,212,0.2), transparent 60%), radial-gradient(ellipse at 50% 50%, rgba(59,130,246,0.15), transparent 60%)'
+                      ]
+                    }}
+                    transition={{
+                      duration: 8,
+                      repeat: Infinity,
+                      ease: "easeInOut"
+                    }}
+                  />
+                  
+                  {/* Ultra 4K 3D Eyes with realistic movement */}
+                  <div className="absolute inset-0 flex items-center justify-center gap-5">
+                    {/* Left eye with blinking animation */}
+                    <motion.div 
+                      className="w-10 h-13 rounded-full bg-white relative"
+                      animate={{
+                        scaleY: [1, 0.1, 1],
+                        y: [0, 1, 0]
+                      }}
+                      transition={{
+                        duration: 3,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                        times: [0, 0.1, 0.2]
+                      }}
+                      style={{
+                        background: 'radial-gradient(ellipse 50% 40% at 40% 30%, #ffffff, #f8fafc)',
+                        boxShadow: `
+                          0 6px 12px rgba(0,0,0,0.4),
+                          0 3px 6px rgba(0,0,0,0.3),
+                          inset 0 2px 4px rgba(255,255,255,0.95),
+                          inset 0 -2px 4px rgba(0,0,0,0.15),
+                          0 0 16px rgba(255,255,255,0.5)
+                        `
+                      }}
+                    >
+                      {/* Multiple eye highlights for ultra realism */}
+                      <motion.div 
+                        className="absolute top-2 left-1/2 transform -translate-x-1/2 w-3 h-3 rounded-full bg-white"
+                        animate={{
+                          opacity: [0.8, 1, 0.8],
+                          scale: [1, 1.1, 1]
+                        }}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut"
+                        }}
+                        style={{ filter: 'blur(1px)' }}
+                      />
+                      <div className="absolute top-1 left-1/3 w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
+                      <div className="absolute top-3 right-1/3 w-1 h-1 rounded-full bg-white/70" />
+                    </motion.div>
+                    
+                    {/* Right eye with blinking animation */}
+                    <motion.div 
+                      className="w-10 h-13 rounded-full bg-white relative"
+                      animate={{
+                        scaleY: [1, 0.1, 1],
+                        y: [0, 1, 0]
+                      }}
+                      transition={{
+                        duration: 3,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                        times: [0, 0.1, 0.2],
+                        delay: 0.1
+                      }}
+                      style={{
+                        background: 'radial-gradient(ellipse 50% 40% at 40% 30%, #ffffff, #f8fafc)',
+                        boxShadow: `
+                          0 6px 12px rgba(0,0,0,0.4),
+                          0 3px 6px rgba(0,0,0,0.3),
+                          inset 0 2px 4px rgba(255,255,255,0.95),
+                          inset 0 -2px 4px rgba(0,0,0,0.15),
+                          0 0 16px rgba(255,255,255,0.5)
+                        `
+                      }}
+                    >
+                      {/* Multiple eye highlights for ultra realism */}
+                      <motion.div 
+                        className="absolute top-2 left-1/2 transform -translate-x-1/2 w-3 h-3 rounded-full bg-white"
+                        animate={{
+                          opacity: [0.8, 1, 0.8],
+                          scale: [1, 1.1, 1]
+                        }}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: 0.1
+                        }}
+                        style={{ filter: 'blur(1px)' }}
+                      />
+                      <div className="absolute top-1 left-1/3 w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
+                      <div className="absolute top-3 right-1/3 w-1 h-1 rounded-full bg-white/70" />
+                    </motion.div>
+                  </div>
+                  
+                </div>
+                
+              </div>
+              
+              {/* Ultra realistic floor reflection shadow with movement */}
+              <motion.div 
+                className="absolute -bottom-12 left-1/2 transform -translate-x-1/2 w-64 h-8 rounded-full"
+                animate={{
+                  opacity: [0.3, 0.5, 0.3],
+                  scaleX: [1, 1.1, 1],
+                  scaleY: [1, 0.9, 1]
+                }}
+                transition={{
+                  duration: 6,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+                style={{
+                  background: `
+                    radial-gradient(ellipse 80% 100%, 
+                      rgba(0,0,0,0.4) 0%, 
+                      rgba(0,0,0,0.2) 40%, 
+                      rgba(168,85,247,0.1) 70%, 
+                      transparent 100%
+                    )
+                  `,
+                  transform: 'translateX(-50%) perspective(200px) rotateX(75deg)',
+                  filter: 'blur(2px)'
+                }}
+              />
+              
+              {/* Additional ambient floor glow */}
+              <motion.div 
+                className="absolute -bottom-8 left-1/2 transform -translate-x-1/2 w-32 h-4 rounded-full"
+                animate={{
+                  opacity: [0.1, 0.3, 0.1],
+                  scale: [1, 1.2, 1]
+                }}
+                transition={{
+                  duration: 4,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+                style={{
+                  background: 'radial-gradient(ellipse, rgba(168,85,247,0.2), rgba(59,130,246,0.1), transparent)',
+                  filter: 'blur(8px)'
+                }}
+              />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* CONTENT */}
+        <div className="flex flex-col gap-8 text-center md:text-left">
+          <div className="space-y-6">
+            <h1 className="text-5xl md:text-6xl font-normal text-slate-800 leading-tight">
+              Reclaim the power of your meetings
+            </h1>
+            
+            <p className="text-lg text-slate-600 leading-relaxed max-w-lg">
+              Productive, meaningful meetings are essential to getting things done—but they're a lot of work to pull off. Navigator is here to help.
+            </p>
+          </div>
+
+          <div className="flex justify-center md:justify-start">
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="bg-slate-900 text-white px-8 py-4 rounded-full text-lg font-medium hover:bg-slate-800 transition-colors"
+            >
+              Say Hello to Navigator
+            </motion.button>
+          </div>
+        </div>
+
+        {/* Hidden original functionality - can be activated later */}
+        <div className="hidden">
+          <section className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+            <AnimatePresence mode="wait">
+              {step === "welcome" && (
+                <motion.div {...stepAnim}>
+                  <p className="mb-4">¿Qué desea hacer hoy?</p>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {opciones.map((o) => (
+                      <button key={o.key} onClick={() => setStep(o.key === "ticket" ? "buscarTicket" : "datos")} className="text-left border rounded-xl px-4 py-3 hover:bg-slate-50 flex justify-between">
+                        <span>{o.label}</span>
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+
+            </AnimatePresence>
+          </section>
+        </div>
+      </main>
+    </div>
+  );
+}
