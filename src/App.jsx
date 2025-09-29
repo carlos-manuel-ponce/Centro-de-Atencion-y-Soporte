@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 
@@ -52,10 +52,11 @@ export default function App() {
   const [errores, setErrores] = useState({});
   const [ticket, setTicket] = useState(null);
   const [busqueda, setBusqueda] = useState("");
-  const [showGreeting, setShowGreeting] = useState(false);
+  const [showGreeting, setShowGreeting] = useState(true);
   const [botMessage, setBotMessage] = useState("");
   const [showBotMessage, setShowBotMessage] = useState(false);
   const [expedienteResult, setExpedienteResult] = useState(null);
+
 
   const ticketResult = seedTickets[busqueda] || null;
   
@@ -74,12 +75,21 @@ export default function App() {
   ];
 
   const botQuestions = {
-    options: "¿En qué puedo ayudarte hoy? Selecciona una opción y te guiaré paso a paso.",
-    consulta: "¡Perfecto! Para hacer una consulta, necesitaré algunos datos. ¿Tienes alguna pregunta específica sobre trámites o procedimientos?",
-    reclamo: "Entiendo que quieres presentar un reclamo. Te ayudaré a completar toda la información necesaria. ¿El reclamo es sobre un trámite en proceso?",
-    expediente: "Te ayudo a consultar tu expediente. ¿Tienes el número de expediente o necesitas buscarlo por tus datos personales?",
-    ticket: "Voy a ayudarte a consultar el estado de tu ticket. ¿Tienes el número de ticket que te fue asignado?"
+    options: "Selecciona una opción y te guiaré paso a paso.",
+    consulta: "¡Perfecto! Para hacer una consulta, necesitaré que completes los siguientes datos segun corresponda.",
+    reclamo: "Entiendo que quieres presentar un reclamo. Para ello necesitaré que completes los siguientes datos segun corresponda.",
+    expediente: "Perfecto! Para consultar tu expediente necesitare que proporciones la siguiente informacion",
+    ticket: "Voy a ayudarte a consultar el estado de tu ticket. Necesitaré que proporciones el número de ticket"
   };
+
+  // Mostrar mensaje de bienvenida automáticamente al cargar y mantenerlo fijo
+  useEffect(() => {
+    if (step === "welcome") {
+      setShowGreeting(true); // Se mantiene siempre visible
+    } else {
+      setShowGreeting(false); // Se oculta en otras pantallas
+    }
+  }, [step]);
 
   function validarFormulario(tipo) {
     const e = {};
@@ -161,10 +171,8 @@ export default function App() {
 
   function handleBotClick() {
     if (step === "welcome") {
-      setShowGreeting(true);
-      setTimeout(() => {
-        setShowGreeting(false);
-      }, 3000);
+      // El cartel ya está siempre visible, solo hacemos una pequeña animación de feedback
+      // No cambiamos el estado showGreeting porque está fijo
     } else {
       // En otras pantallas, muestra una pregunta contextual
       const question = botQuestions[step] || "¿Necesitas ayuda con algo específico?";
@@ -194,23 +202,34 @@ export default function App() {
            background: 'linear-gradient(135deg, #e0f2fe 0%, #f1f5f9 50%, #e2e8f0 100%)'
          }}>
 
-      <main className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center px-8 py-16 min-h-screen">
+      <main className="max-w-6xl mx-auto grid md:grid-cols-2 gap-12 items-center px-8 py-16 min-h-screen overflow-visible">
         {/* BOT IMAGEN INTERACTIVO - Solo en pantalla de bienvenida */}
         {step === "welcome" && (
-          <div className="hidden md:flex items-center justify-center">
+          <div className="hidden md:flex items-center justify-center relative overflow-visible">
             <div className="relative">
-              {/* Nube de conversación */}
+              {/* Burbuja de conversación - Pegada al bot */}
               <AnimatePresence>
                 {showGreeting && (
                   <motion.div
-                    initial={{ opacity: 0, scale: 0.8, y: 20 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.8, y: 20 }}
-                    className="absolute -top-20 left-1/2 transform -translate-x-1/2 bg-white px-6 py-3 rounded-2xl shadow-lg border border-gray-200 z-20 text-center"
+                    initial={{ opacity: 0, scale: 0.2, x: 30, y: 20 }}
+                    animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.2, x: 30, y: 20 }}
+                    className="absolute -left-40 top-8 bg-white px-4 py-3 rounded-2xl shadow-lg border border-gray-100 z-20 w-44"
+                    style={{
+                      background: 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
+                      borderRadius: '18px 18px 18px 4px'
+                    }}
                   >
-                    <div className="text-slate-800 font-medium">Hola bienvenido/a</div>
-                    {/* Flecha de la burbuja */}
-                    <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-white border-r border-b border-gray-200 rotate-45"></div>
+                    <div className="text-slate-700 text-xs font-medium leading-tight">
+                      Hola, ¿En qué puedo ayudarte hoy?
+                    </div>
+                    
+                    {/* Cola de burbuja pegada al bot */}
+                    <div className="absolute -right-1 bottom-2 w-0 h-0 border-l-[12px] border-l-white border-t-[6px] border-t-transparent border-b-[6px] border-b-transparent transform rotate-12"></div>
+                    
+                    {/* Pequeño círculo que conecta con el bot */}
+                    <div className="absolute -right-3 bottom-1 w-2 h-2 bg-white rounded-full"></div>
+                    <div className="absolute -right-5 bottom-0 w-1 h-1 bg-white rounded-full opacity-60"></div>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -250,7 +269,16 @@ export default function App() {
               </div>
             </div>
           </div>
-        )}        {/* CONTENT */}
+        )}
+
+        {/* LÍNEA DIVISORIA - Solo en pantalla de bienvenida */}
+        {step === "welcome" && (
+          <div className="hidden md:flex items-center justify-center absolute left-1/2 top-0 bottom-0 transform -translate-x-1/2">
+            <div className="w-px h-80 bg-gradient-to-b from-transparent via-slate-300/50 to-transparent"></div>
+          </div>
+        )}
+
+        {/* CONTENT */}
         <div className="flex flex-col gap-8 text-center md:text-left">
           <div className="space-y-6">
             <h1 className="text-5xl md:text-6xl font-normal text-slate-800 leading-tight">
@@ -258,7 +286,7 @@ export default function App() {
             </h1>
 
             <p className="text-lg text-slate-600 leading-relaxed max-w-xl mx-auto md:mx-0">
-              Bienvenido a nuestro sistema integral de atención. Aquí podrás gestionar consultas, reclamos y realizar seguimiento de tus expedientes de manera eficiente.
+              Aquí podrás gestionar consultas, reclamos y realizar seguimiento de tus expedientes de manera eficiente.
             </p>
           </div>
 
@@ -295,18 +323,23 @@ export default function App() {
                 
                 {/* Header del sistema */}
                 <div className="text-center mb-8">
-                  <h1 className="text-4xl font-bold text-slate-800 mb-4">Centro de Atención y Soporte</h1>
+                  {step === "options" ? (
+                    <h1 className="text-5xl md:text-6xl font-normal text-slate-800 mb-4 leading-tight">¿Qué necesitas hacer hoy?</h1>
+                  ) : (
+                    <h1 className="text-5xl md:text-6xl font-normal text-slate-800 mb-4 leading-tight">Centro de Atención y Soporte</h1>
+                  )}
                   <button 
                     onClick={() => setStep("welcome")}
                     className="text-slate-600 hover:text-slate-800 transition-colors"
                   >
-                    ← Volver al inicio
+                    Volver al inicio
                   </button>
                 </div>
 
                 {step === "options" && (
-                  <motion.div {...stepAnim} className="grid md:grid-cols-2 gap-6">
-                    {opciones.map((opcion) => (
+                  <motion.div {...stepAnim} className="max-w-2xl mx-auto">
+                    <div className="flex flex-col gap-4">
+                      {opciones.map((opcion) => (
                       <motion.button
                         key={opcion.key}
                         whileHover={{ scale: 1.02 }}
@@ -315,14 +348,15 @@ export default function App() {
                           setStep(opcion.key);
                           setTimeout(() => showBotQuestion(opcion.key), 500);
                         }}
-                        className="p-6 bg-white rounded-xl shadow-lg border border-slate-200 hover:border-blue-300 transition-all text-left group"
+                        className="p-6 bg-slate-900 hover:bg-slate-800 rounded-xl shadow-lg border border-slate-700 transition-all text-left group"
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-lg font-medium text-slate-800">{opcion.label}</span>
-                          <ChevronRight className="w-5 h-5 text-slate-400 group-hover:text-blue-500 transition-colors" />
+                          <span className="text-lg font-medium text-white">{opcion.label}</span>
+                          <ChevronRight className="w-5 h-5 text-slate-300 group-hover:text-white transition-colors" />
                         </div>
                       </motion.button>
-                    ))}
+                      ))}
+                    </div>
                   </motion.div>
                 )}
 
